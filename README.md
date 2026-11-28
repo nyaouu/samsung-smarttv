@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Samsung Smart TV Remote (web)
 
-## Getting Started
+A responsive web remote for Samsung Tizen TVs (built with Next.js, Tailwind and shadcn/ui).
+It is the web version of the original CLI: everything fits on one page and works on desktop, MacBook, iPad and iPhone.
 
-First, run the development server:
+The browser never talks to the TV directly. The Next.js server (running on a computer in the same network)
+keeps one WebSocket open to the TV and exposes `/api/tv/*` routes to the page.
+
+## Run
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+bun install
+bun run dev        # or: bun run build && bun run start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000` on the computer, or `http://<computer-ip>:3000` on a phone / tablet on the same Wi-Fi.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Configuration
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Defaults come from `.env.local` (see `.env.example`). Everything can also be changed in the app via **Settings**, which saves to `.data/tv-config.json` (git-ignored).
 
-## Learn More
+| Variable | Meaning |
+| --- | --- |
+| `TV_IP` | TV address |
+| `TV_MAC`, `TV_BROADCAST` | Used for Wake-on-LAN |
+| `TV_TOKEN` | Pairing token |
+| `TV_APP_NAME` | Name shown on the TV's Allow popup. A token only works with the name it was created for. |
 
-To learn more about Next.js, take a look at the following resources:
+### Token / Allow popup
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+If the saved token is rejected the server automatically reconnects without it, the TV shows its **Allow** popup, and the page opens a dialog telling you to press Allow. The new token is saved automatically.
+You can also trigger this by hand: Settings → **Pair new token**, or clear the token field and save.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Features
 
-## Deploy on Vercel
+- Remote: D-pad (hold to repeat), back/home/menu/exit, volume, channel, mute, media keys, colour keys
+- Apps: YouTube / Apple Music (direct key or Home macro), YouTube search, HDMI inputs
+- Type text on the TV, number pad, raw `KEY_*` sender, volume steps
+- Editable macros (`KEY_HOME, wait:500, text:hello`), run on the server and stoppable from any device
+- Wake-on-LAN, power off, connection status and activity log
+- Desktop keyboard shortcuts: arrows, Enter, Backspace, H, M, +/-, PgUp/PgDn
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Security
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+There is no login. Anyone who can open the page can control the TV, so only run it on a network you trust.
+The server only accepts private LAN addresses for the TV, and the API requires `Content-Type: application/json`
+(this blocks cross-site requests from other web pages).
